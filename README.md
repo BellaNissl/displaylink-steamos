@@ -45,6 +45,29 @@ Runtime locations on the host (outside this repo):
 - `/etc/systemd/system/{displaylink-repair,displaylink}.service`
 - `/etc/sudoers.d/zzz-displaylink-repair` - narrowly scoped, see comment in the file for why
 
+## Assumes the `deck` user
+
+This repo lives at `/home/deck/displaylink-build` and hardcodes that
+username/path in several places - it is **not** written to be portable to a
+different account name:
+
+- `staging/sudoers.d/zzz-displaylink-repair` - the `deck ALL=(root)
+  NOPASSWD: ...` line names `deck` explicitly
+- `staging/etc/systemd/system/displaylink-repair.service` - `ExecStart`
+  points at `/home/deck/displaylink-build/repair.sh`
+- `bootstrap.sh` and `repair.sh` - both set `BUILD=/home/deck/displaylink-build`
+
+Renaming the account (e.g. via the KDE "Users" settings page, which is a
+real `accounts-daemon`-backed rename, not just a display-name change) would
+break the repair path silently - the sudoers rule would no longer apply to
+the renamed account, and the systemd unit's `ExecStart` would point at a
+path that no longer exists. SteamOS also isn't built to expect the default
+`deck` account being renamed at all (Gaming Mode autologin targets it by
+name), so this is a fairly deep assumption, not one specific to this repo.
+
+If you ever do rename the account, update the three files above (and
+re-run `bootstrap.sh`) to match.
+
 ## Getting the source archives
 
 Not committed (large vendor binaries, gitignored). To reconstruct:
