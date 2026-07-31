@@ -1,0 +1,20 @@
+DisplayLink driver package: 6.3.0-48
+  source: manual download (EULA click-through), https://www.synaptics.com/products/displaylink-graphics/downloads/ubuntu
+  original file: displaylink-driver-6.3.0-48.zip, sha256=7269856c7527060c513215ce1b5a36fef074d8e89cab89bcab13df342acce098
+  used from it: x64-ubuntu-1604/DisplayLinkManager, x64-ubuntu-1604/libusb-1.0.so.0.3.0, *.spkg firmware, LICENSE
+  repackaged as: displaylink-6.3.0-48.tar.gz
+
+evdi: 1.14.15 (vendor-bundled inside the DisplayLink 6.3.0-48 package, NOT the
+       independently-fetched upstream v1.14.16 - see deviation note below)
+  repackaged as: evdi-vendor-1.14.15.tar.gz (module/ + library/ source dirs)
+
+DEVIATION from spec section 4.2: the task doc implies fetching evdi from
+upstream (AUR/GitHub). We initially fetched upstream v1.14.16
+(github.com/DisplayLink/evdi tag v1.14.16), but inspecting the DisplayLink
+6.3.0-48 package showed it bundles its own evdi source at v1.14.15 - one
+patch version behind. Since DisplayLinkManager is a closed-source binary
+built and validated against that exact evdi/libevdi version, building against
+the vendor-bundled source instead of independently-fetched upstream
+eliminates any risk of an ABI/protocol mismatch between evdi.ko/libevdi.so
+and the DisplayLinkManager daemon. The version gap is a single patch release,
+so nothing meaningful is lost. The upstream 1.14.16 tarball was discarded.

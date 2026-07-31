@@ -1,0 +1,14 @@
+[Unit]
+Description=DisplayLink Manager Service
+Requires=displaylink-repair.service
+After=displaylink-repair.service
+
+[Service]
+ExecStart=/home/.displaylink/store/opt/DisplayLinkManager
+WorkingDirectory=/home/.displaylink/store/opt
+Environment=LD_LIBRARY_PATH=/home/.displaylink/store/lib
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target

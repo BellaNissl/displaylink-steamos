@@ -1,0 +1,20 @@
+# Narrowly-scoped sudo access for the DisplayLink self-repair project.
+# Deliberately limited to start/stop/restart/status of exactly these two
+# units, a daemon-reload, and reading their journal - NOT general root
+# access, and NOT podman/pacman/file-write access. This exists purely so
+# Claude Code (running without a TTY) can drive the iterative rebuild-path
+# testing without a password prompt for every cycle.
+Cmnd_Alias DISPLAYLINK_CTL = \
+    /usr/bin/systemctl start displaylink.service, \
+    /usr/bin/systemctl start displaylink-repair.service, \
+    /usr/bin/systemctl stop displaylink.service, \
+    /usr/bin/systemctl stop displaylink-repair.service, \
+    /usr/bin/systemctl restart displaylink.service, \
+    /usr/bin/systemctl restart displaylink-repair.service, \
+    /usr/bin/systemctl status displaylink.service, \
+    /usr/bin/systemctl status displaylink-repair.service, \
+    /usr/bin/systemctl daemon-reload, \
+    /usr/bin/journalctl -u displaylink.service, \
+    /usr/bin/journalctl -u displaylink-repair.service
+
+deck ALL=(root) NOPASSWD: DISPLAYLINK_CTL

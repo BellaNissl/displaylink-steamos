@@ -1,0 +1,15 @@
+[Unit]
+Description=Ensure evdi module exists for the running kernel
+DefaultDependencies=no
+After=network-online.target local-fs.target
+Wants=network-online.target
+Before=displaylink.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/home/deck/displaylink-build/repair.sh
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target
